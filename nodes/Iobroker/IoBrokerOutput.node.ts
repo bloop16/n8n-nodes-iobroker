@@ -4,7 +4,6 @@ import {
 	type INodeExecutionData,
 	type INodeType,
 	type INodeTypeDescription,
-	NodeConnectionType,
 	ICredentialTestFunctions,
 	INodeCredentialTestResult,
 	ICredentialsDecrypted,
@@ -27,8 +26,8 @@ export class IoBrokerOutput implements INodeType {
 		defaults: {
 			name: 'ioBroker Output',
 		},
-		inputs: [NodeConnectionType.Main], // NodeConnectionType.Main
-		outputs: [NodeConnectionType.Main], // NodeConnectionType.Main
+		inputs: ['main'],
+		outputs: ['main'],
 		credentials: [
 			{
 				name: 'iobrokerApi',

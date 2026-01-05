@@ -60,7 +60,7 @@
     "n8n-workflow": "*"
   },
   "dependencies": {
-    "@iobroker/socket-client-backend": "^5.0.3",
+    "@iobroker/socket-client-backend": "file:../socket-client/backend",
     "@iobroker/types": "^7.0.7",
     "ws": "^8.18.3"
   },

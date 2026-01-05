@@ -55,6 +55,8 @@ export type IobFileSubscription = {
 };
 export function connectIobroker(host: string, port: number): Promise<AdminConnection> {
 	return new Promise((resolve, reject) => {
+		let lastLog = '';
+		let lastLogTs = 0;
 		const iobsocket = new AdminConnection({
 			host: host,
 			port: port,
@@ -64,7 +66,16 @@ export function connectIobroker(host: string, port: number): Promise<AdminConnec
 			onReady: async (_objects: any) => {
 				resolve(iobsocket);
 			},
-			onLog: (message: any) => console.log(`Log: ${message.message}`),
+			onLog: (message: any) => {
+				const key = message?.message || '';
+				const now = Date.now();
+				if (key === lastLog && now - lastLogTs < 500) {
+					return;
+				}
+				lastLog = key;
+				lastLogTs = now;
+				console.log(`Log: ${message.message}`);
+			},
 			onError: (error: any) => {
 				console.error(`Error: ${error}`);
 			},
@@ -96,6 +107,8 @@ export function connectIobroker(host: string, port: number): Promise<AdminConnec
 }
 export function testConnectIobroker(host: string, port: number): Promise<AdminConnection> {
 	return new Promise((resolve, reject) => {
+		let lastLog = '';
+		let lastLogTs = 0;
 		const iobsocket = new AdminConnection({
 			host: host,
 			port: port,
@@ -105,7 +118,16 @@ export function testConnectIobroker(host: string, port: number): Promise<AdminCo
 			onReady: async (_objects: any) => {
 				resolve(iobsocket);
 			},
-			onLog: (message: any) => console.log(`Log: ${message.message}`),
+			onLog: (message: any) => {
+				const key = message?.message || '';
+				const now = Date.now();
+				if (key === lastLog && now - lastLogTs < 500) {
+					return;
+				}
+				lastLog = key;
+				lastLogTs = now;
+				console.log(`Log: ${message.message}`);
+			},
 			onError: (error: any) => {
 				console.error(`Error: ${error}`);
 			},

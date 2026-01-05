@@ -7,7 +7,6 @@ import {
 	// type IBinaryData,
 	type ILoadOptionsFunctions,
 	type INodePropertyOptions,
-	NodeConnectionType,
 	ICredentialTestFunctions,
 	ICredentialsDecrypted,
 	INodeCredentialTestResult,
@@ -34,7 +33,7 @@ export class IoBrokerTrigger implements INodeType {
 			name: 'ioBroker Input Trigger',
 		},
 		inputs: [],
-		outputs: [NodeConnectionType.Main], // NodeConnectionType.Main
+		outputs: ['main'],
 		credentials: [
 			{
 				name: 'iobrokerApi',
@@ -214,8 +213,19 @@ export class IoBrokerTrigger implements INodeType {
 	// You can make async calls and use `await`.
 	async trigger(this: ITriggerFunctions): Promise<ITriggerResponse> {
 		let iobConnection: IobrokerConnection;
+
+		// Deduplicate log events that arrive multiple times within a short window
+		let lastLogKey = '';
+		let lastLogTs = 0;
 		const type = this.getNodeParameter('type') as 'state' | 'object' | 'file' | 'log';
 		const logHandler: IobLogSubscriptionHandler = (message?: ioBroker.LogMessage): void => {
+			const ts = Number((message as any)?.ts ?? Date.now());
+			const key = `${(message as any)?.from || ''}|${(message as any)?.message || ''}|${(message as any)?.severity || ''}`;
+			if (key === lastLogKey && ts - lastLogTs < 500) {
+				return;
+			}
+			lastLogKey = key;
+			lastLogTs = ts;
 			this.emit([[{ json: message as unknown as IDataObject }]]);
 		};
 		const stateHandler: IobStateSubscriptionHandler = (
